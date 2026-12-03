@@ -38,7 +38,7 @@ See the [project wiki](https://github.com/KirillHit/spiking_rl_lab/wiki) for usa
 
 ## Tracking
 
-Models and experiment results are available on [DagsHub](https://dagshub.com/KirillHit/spiking_rl_lab). Run artifacts are written under `runs/`. If DagsHub is unavailable, MLflow uses `experiments/mlflow.db`. Inspect local runs with:
+MLflow uses `MLFLOW_TRACKING_URI` from the environment or `.env` when set. Otherwise, it stores tracking data in `experiments/mlflow.db`. Run artifacts are written under `runs/`. Inspect local runs with:
 
 ```bash
 uv run mlflow ui --backend-store-uri sqlite:///experiments/mlflow.db
