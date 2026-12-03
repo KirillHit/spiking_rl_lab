@@ -16,6 +16,7 @@ agent:
         - name: delay_linear
           params:
             out_features: 256
+            weight_init: orthogonal
             max_delay: 8
             delay_lr_multiplier: 20.0
             weight_proximal: 0.003
@@ -38,6 +39,7 @@ agent:
         - name: delay_linear
           params:
             out_features: 256
+            weight_init: orthogonal
             max_delay: 8
             delay_lr_multiplier: 20.0
             weight_proximal: 0.003
@@ -60,6 +62,7 @@ agent:
         - name: delay_linear
           params:
             out_features: 256
+            weight_init: orthogonal
             max_delay: 8
             delay_lr_multiplier: 20.0
             weight_proximal: 0.003

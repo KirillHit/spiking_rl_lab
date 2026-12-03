@@ -63,6 +63,7 @@ class DelayLinearNode(BaseNode):
         out_features: int
         max_delay: int = 8
         bias: bool = True
+        weight_init: Literal["kaiming", "orthogonal"] = "kaiming"
         mode: Literal["soft", "ste", "fixed"] = "ste"
         temperature: float = 1.0
         delay_lr_multiplier: float = 1.0
@@ -83,6 +84,9 @@ class DelayLinearNode(BaseNode):
             require_minimum("out_features", self.out_features, minimum=1)
             require_minimum("max_delay", self.max_delay, minimum=0)
             require_positive("delay_lr_multiplier", self.delay_lr_multiplier)
+            if self.weight_init not in {"kaiming", "orthogonal"}:
+                msg = f"Unsupported weight initialization: {self.weight_init!r}"
+                raise ValueError(msg)
             require_minimum("weight_proximal", self.weight_proximal, minimum=0)
             require_range("proximal_start", self.proximal_start, minimum=0, maximum=1)
             require_range("proximal_end", self.proximal_end, minimum=self.proximal_start, maximum=1)
@@ -154,7 +158,7 @@ class DelayLinearNode(BaseNode):
 
     @torch.no_grad()
     def initialize_parameters(self) -> None:
-        """Match the reference's uniform weights and short-delay prior."""
+        """Initialize spatial weights and a short-delay prior."""
         nn.init.kaiming_uniform_(self.weight, nonlinearity="relu")
         if self.bias is not None:
             nn.init.zeros_(self.bias)
@@ -164,6 +168,8 @@ class DelayLinearNode(BaseNode):
         self.delay_logits.copy_(-math.log(2) * lag[None, :, None])
         self.delay_logits.add_(0.01 * torch.randn_like(self.delay_logits))
         self.fixed_delays.copy_(self.delay_logits.argmax(dim=1))
+        if self._cfg.weight_init == "orthogonal":
+            nn.init.orthogonal_(self.weight, gain=math.sqrt(2))
 
     @torch.no_grad()
     def proximal_step(self, optimizer: torch.optim.Optimizer) -> None:

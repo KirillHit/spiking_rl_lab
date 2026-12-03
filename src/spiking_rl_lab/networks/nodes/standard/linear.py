@@ -3,7 +3,8 @@
 from __future__ import annotations
 
 import dataclasses
-from typing import TYPE_CHECKING
+import math
+from typing import TYPE_CHECKING, Literal
 
 import torch
 from torch import nn
@@ -30,6 +31,13 @@ class LinearNode(BaseNode):
 
         out_features: int
         bias: bool = True
+        weight_init: Literal["kaiming", "orthogonal"] = "kaiming"
+
+        def validate(self) -> None:
+            """Require a supported weight initialization."""
+            if self.weight_init not in {"kaiming", "orthogonal"}:
+                msg = f"Unsupported weight initialization: {self.weight_init!r}"
+                raise ValueError(msg)
 
     def __init__(self, cfg: Config, input_shape: TensorShape) -> None:
         """Initialize the node."""
@@ -50,6 +58,8 @@ class LinearNode(BaseNode):
     def initialize_parameters(self) -> None:
         """Initialize the layer parameters."""
         nn.init.kaiming_normal_(self._layer.weight, mode="fan_in", nonlinearity="relu")
+        if self._cfg.weight_init == "orthogonal":
+            nn.init.orthogonal_(self._layer.weight, gain=math.sqrt(2))
         if self._layer.bias is not None:
             nn.init.constant_(self._layer.bias, 0)
 
