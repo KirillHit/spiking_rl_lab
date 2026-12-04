@@ -87,72 +87,24 @@ agent:
             out_features: 8
     value_network:
       nodes:
-        - name: delay_linear
+        - name: linear
           params:
             out_features: 256
-            max_delay: 8
-            delay_lr_multiplier: 20.0
-            weight_proximal: 0.003
-            proximal_start: 0.7
-            proximal_end: 0.8
-            schedule:
-              - start: 0.0
-                mode: ste
-                temperature: 0.1
-              - start: 0.9
-                mode: fixed
-                temperature: 0.5
-        - name: sigma_delta
+        - name: torch_activation
           params:
-            threshold: 0.001
-            surrogate_width: 0.003
-            threshold_proximal: 1e-5
-            proximal_start: 0.7
-            proximal_end: 0.8
-        - name: delay_linear
+            activation: relu
+        - name: linear
           params:
             out_features: 256
-            max_delay: 8
-            delay_lr_multiplier: 20.0
-            weight_proximal: 0.003
-            proximal_start: 0.7
-            proximal_end: 0.8
-            schedule:
-              - start: 0.0
-                mode: ste
-                temperature: 0.1
-              - start: 0.9
-                mode: fixed
-                temperature: 0.5
-        - name: sigma_delta
+        - name: torch_activation
           params:
-            threshold: 0.001
-            surrogate_width: 0.003
-            threshold_proximal: 1e-5
-            proximal_start: 0.7
-            proximal_end: 0.8
-        - name: delay_linear
+            activation: relu
+        - name: linear
           params:
             out_features: 256
-            max_delay: 8
-            delay_lr_multiplier: 20.0
-            weight_proximal: 0.003
-            proximal_start: 0.7
-            proximal_end: 0.8
-            schedule:
-              - start: 0.0
-                mode: ste
-                temperature: 0.1
-              - start: 0.9
-                mode: fixed
-                temperature: 0.5
-        - name: sigma_delta
+        - name: torch_activation
           params:
-            threshold: 0.001
-            surrogate_width: 0.003
-            threshold_proximal: 1e-5
-            proximal_start: 0.7
-            proximal_end: 0.8
+            activation: relu
         - name: linear
           params:
             out_features: 1
