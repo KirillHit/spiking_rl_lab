@@ -6,7 +6,7 @@ defaults:
 
 hydra:
   run:
-    dir: runs/${runner.experiment_name}/${env.params.id}/${now:%Y-%m-%d_%H-%M-%S}_${agent.name}
+    dir: ${hydra.sweep.dir}/${hydra.sweep.subdir}
   sweep:
-    dir: runs/${runner.experiment_name}/${env.params.id}/${now:%Y-%m-%d_%H-%M-%S}_${agent.name}
-    subdir: ${hydra.job.num}
+    dir: runs/${now:%Y-%m-%d_%H-%M-%S_%f}
+    subdir: ${runner.experiment_name}/${env.params.id}/${oc.select:hydra.job.num,0}_${agent.name}_seed_${runner.seed}
