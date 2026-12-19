@@ -72,8 +72,13 @@ class GenesisWrapper(Wrapper):
         """Leave viewer updates to the Genesis simulation step."""
 
     def close(self) -> None:
-        """Release the scene."""
-        self._env.close()
+        """Release the scene and the Genesis runtime."""
+        import genesis as gs
+
+        try:
+            self._env.close()
+        finally:
+            gs.destroy()
 
 
 @register_env("genesis")
@@ -94,21 +99,23 @@ class GenesisBackend(BaseEnvBackend):
         # imgui-bundle forces X11 on Wayland, even for headless Genesis scenes.
         if not self._cfg.render and os.getenv("XDG_SESSION_TYPE") == "wayland":
             os.environ.setdefault("PYOPENGL_PLATFORM", "egl")
-        try:
-            from genesis_control import make
+        import genesis as gs
+        from genesis_control import make
 
+        gs.init(
+            logging_level="warning",
+            performance_mode=True,
+            use_deterministic_algorithms=True,
+        )
+        try:
             env = make(
                 self._cfg.id,
                 num_envs=self._cfg.n_envs,
                 render_mode="human" if self._cfg.render else None,
                 **self._cfg.kwargs,
             )
+            return GenesisWrapper(env)
         except Exception as exc:
+            gs.destroy()
             msg = f"Failed to create Genesis environment '{self._cfg.id}': {exc}"
             raise EnvironmentCreationError(msg) from exc
-
-        try:
-            return GenesisWrapper(env)
-        except Exception:
-            env.close()
-            raise
