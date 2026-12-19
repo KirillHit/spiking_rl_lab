@@ -26,6 +26,7 @@ log = logging.getLogger(__name__)
 
 ENV_BACKEND_MODULES = [
     "spiking_rl_lab.envs.gymnasium",
+    "spiking_rl_lab.envs.genesis",
     "spiking_rl_lab.envs.isaaclab",
 ]
 ENV_BACKEND_REGISTRY: dict[str, type[BaseEnvBackend]] = {}
