@@ -95,7 +95,8 @@ runner:
   mode: train
   seed: 42
   deterministic: true
-  experiment_name: ppo_genesis_humanoid_ann
+  experiment_name: ppo_genesis_humanoid
+  variant: ann_baseline
   output_dir: ${hydra:runtime.output_dir}
   checkpoint_path: null
   demo_fps: 20.0

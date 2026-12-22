@@ -38,6 +38,10 @@ if TYPE_CHECKING:
 log = logging.getLogger(__name__)
 
 
+def _run_tags(cfg: BaseConfig) -> dict[str, str]:
+    return {"variant": cfg.runner.variant} if cfg.runner.variant else {}
+
+
 class Runner:
     """High-level entry point for running experiments."""
 
@@ -68,7 +72,7 @@ class Runner:
 
     def train(self, cfg: BaseConfig) -> float:
         """Run the training loop."""
-        with mlflow.start_run(run_name=self._generate_run_name(cfg)) as run:
+        with mlflow.start_run(run_name=self._generate_run_name(cfg), tags=_run_tags(cfg)) as run:
             try:
                 return self._train(cfg)
             finally:
@@ -117,7 +121,10 @@ class Runner:
             cfg.optuna.n_trials,
             cfg.optuna.n_jobs,
         )
-        with mlflow.start_run(run_name=f"{self._generate_run_name(cfg)}_optimize") as run:
+        with mlflow.start_run(
+            run_name=f"{self._generate_run_name(cfg)}_optimize",
+            tags=_run_tags(cfg),
+        ) as run:
             storage = (
                 optuna.storages.RDBStorage(
                     cfg.optuna.storage,
@@ -189,6 +196,7 @@ class Runner:
         try:
             with mlflow.start_run(
                 run_name=self._generate_run_name(trial_cfg),
+                tags=_run_tags(trial_cfg),
                 nested=True,
                 parent_run_id=parent_run_id,
             ) as run:
