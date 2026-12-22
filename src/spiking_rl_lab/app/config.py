@@ -29,6 +29,7 @@ class RunnerConfig:
     seed: int = 42
     deterministic: bool = False
     experiment_name: str = MISSING
+    variant: str | None = None
     output_dir: Path = MISSING
     checkpoint_path: Path | None = None
     demo_fps: float = 20.0
